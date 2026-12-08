@@ -2,7 +2,7 @@
 
 [中文](./development.zh.md) · [Documentation](./README.md)
 
-Build, test, compatibility policy, UI regression verification, release automation, and repository layout for `dsh-plugin-subscriptions`.
+Build, test, compatibility policy, UI regression verification, release process, and repository layout for `dsh-plugin-subscriptions`.
 
 ## DSH host compatibility and peer-range policy
 
@@ -18,7 +18,7 @@ Build, test, compatibility policy, UI regression verification, release automatio
 ## Build and unit tests
 
 ```sh
-pnpm install        # install dependencies (CI uses: pnpm install --frozen-lockfile)
+pnpm install        # install dependencies
 pnpm build          # tsc && tsdown (typecheck src/ + bundle lib/index.js & lib/client.js)
 pnpm test           # tsc -p tsconfig.test.json && node --test "lib-test/test/**/*.spec.js"
 ```
@@ -68,21 +68,9 @@ PLAYWRIGHT_PATH=/path/to/playwright node test/usage-window-filter-browser.mjs
 - **Antigravity output images host check (`scripts/verify-antigravity-images-host.mjs`)**: Exercises real published `@deepseek-ai/dsh-attachment-local`, `@deepseek-ai/dsh-client-ui-attachment`, `@deepseek-ai/dsh-client-ui-chat`, and `@deepseek-ai/dsh-llm` packages (`0.2.3-alpha.2`) in an isolated temporary npm prefix and DSH home without altering project dependencies. See [Antigravity output images](./antigravity-output-images.md) for the exact commands.
 - **Copilot replay probe (`scripts/manual/real-copilot-replay-probe.mjs`)**: Manual diagnostic script for verifying Copilot Responses encrypted reasoning replay against live endpoints.
 
-## Release workflow
+## Releases
 
-Automated publishing lives in `.github/workflows/release.yml` and triggers on pushing a `v*` git tag:
-
-1. Bump `"version"` in `package.json`, commit on `main`, and push a matching tag `vX.Y.Z`:
-   ```sh
-   git tag vX.Y.Z
-   git push origin main vX.Y.Z
-   ```
-2. The `Release` workflow runs on `ubuntu-latest` (Node 24, `pnpm` from `packageManager`, latest `npm` ≥ 11.5.1):
-   - Verifies the tag matches `v${package.json.version}` and is not already published on npm.
-   - Assigns dist-tag `next` (and `--prerelease` on GitHub) when the version contains `-`, otherwise `latest`.
-   - Runs `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, and `npm pack --dry-run`.
-   - Publishes via **npm Trusted Publishing (OIDC)** with provenance (`npm publish --registry=https://registry.npmjs.org --provenance --access public --tag "$DIST_TAG"`, no long-lived npm token).
-   - Creates the GitHub Release via `gh release create "$TAG" --verify-tag --generate-notes`.
+This fork has no release automation and is not published to npm: the upstream `.github/workflows/release.yml` was removed on purpose. There is no CI either, so run `pnpm build && pnpm test` locally before merging. DSH installs the plugin from GitHub (`github:avontura/dsh-plugin-subscriptions#main`). After a merge, point the profile's `allowBuilds` entry at the new merge commit and run `dsh plugin --profile web update dsh-plugin-subscriptions`. `"version"` follows the upstream release last merged in.
 
 ## Repository layout
 
@@ -91,7 +79,6 @@ Automated publishing lives in `.github/workflows/release.yml` and triggers on pu
 ├── cordis.patch.yml                 # DSH bundle self-activation patch
 ├── package.json                     # Package metadata, peer ranges, build/test scripts
 ├── screenshots.json                 # Manifest of README screenshots in docs/images/
-├── .github/workflows/release.yml    # Tagged OIDC npm publish & GitHub release workflow
 ├── docs/                            # Documentation index, technical references, and screenshots
 ├── scripts/
 │   ├── verify-antigravity-images-host.mjs   # Isolated host attachment/gallery check

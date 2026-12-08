@@ -234,7 +234,7 @@ An optional per-plugin override remains available in **Settings → Subscription
 - [Usage Tracking & Dashboard](docs/usage-tracking.md) — Usage Dashboard storage, quota-cycle tracking, status-bar badge caching & multi-process durability
 - [Image Account Scheduling](docs/image-account-pool.md) — multi-account failover for `image_generate` (generation & editing)
 - [Antigravity Output Images](docs/antigravity-output-images.md) — inline image attachment contract for Antigravity
-- [Development Guide](docs/development.md) — DSH compatibility policy, build/test/Playwright regression scripts, repository layout & release workflow
+- [Development Guide](docs/development.md) — DSH compatibility policy, build/test/Playwright regression scripts, repository layout & release process
 
 ## Develop
 
