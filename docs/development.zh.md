@@ -2,7 +2,7 @@
 
 [English](./development.md) · [文档目录](./README.zh.md)
 
-本文档介绍 `dsh-plugin-subscriptions` 的宿主兼容性策略、构建与单元测试命令、离线 Playwright UI 回归脚本、自动发布流程与仓库结构。
+本文档介绍 `dsh-plugin-subscriptions` 的宿主兼容性策略、构建与单元测试命令、离线 Playwright UI 回归脚本、发布流程与仓库结构。
 
 ## DSH 宿主兼容性与 Peer 依赖范围策略
 
@@ -18,7 +18,7 @@
 ## 构建与单元测试
 
 ```sh
-pnpm install        # 安装依赖（CI 中使用：pnpm install --frozen-lockfile）
+pnpm install        # 安装依赖
 pnpm build          # tsc && tsdown（类型检查 src/ 并打包 lib/index.js 与 lib/client.js）
 pnpm test           # tsc -p tsconfig.test.json && node --test "lib-test/test/**/*.spec.js"
 ```
@@ -70,19 +70,7 @@ PLAYWRIGHT_PATH=/path/to/playwright node test/usage-window-filter-browser.mjs
 
 ## 发布流程
 
-自动发布工作流位于 `.github/workflows/release.yml`，推送 `v*` Git 标签时触发：
-
-1. 在 `package.json` 中更新 `"version"`，提交到 `main` 后推送匹配的 `vX.Y.Z` 标签：
-   ```sh
-   git tag vX.Y.Z
-   git push origin main vX.Y.Z
-   ```
-2. `Release` 工作流在 `ubuntu-latest` 上运行（Node 24、`packageManager` 指定的 `pnpm`、最新版 `npm` ≥ 11.5.1）：
-   - 校验标签名与 `v${package.json.version}` 一致，且该版本尚未发布至 npm。
-   - 若版本号包含 `-`，自动选择 `next` dist-tag 并标记 GitHub Release 为 `--prerelease`，否则使用 `latest`。
-   - 依次执行 `pnpm install --frozen-lockfile`、`pnpm build`、`pnpm test` 与 `npm pack --dry-run`。
-   - 通过 **npm Trusted Publishing（OIDC）** 附带构建溯源（provenance）发布（`npm publish --registry=https://registry.npmjs.org --provenance --access public --tag "$DIST_TAG"`，无需长期 npm Token）。
-   - 执行 `gh release create "$TAG" --verify-tag --generate-notes` 创建对应的 GitHub Release。
+本 fork 没有自动发布流程，也不发布到 npm：上游的 `.github/workflows/release.yml` 已被有意删除。仓库同样没有 CI，合并前请在本地运行 `pnpm build && pnpm test`。DSH 从 GitHub 安装本插件（`github:avontura/dsh-plugin-subscriptions#main`）。合并后，将 profile 中的 `allowBuilds` 条目指向新的合并提交，再运行 `dsh plugin --profile web update dsh-plugin-subscriptions`。`"version"` 与最近合并的上游版本保持一致。
 
 ## 仓库目录结构
 
@@ -91,7 +79,6 @@ PLAYWRIGHT_PATH=/path/to/playwright node test/usage-window-filter-browser.mjs
 ├── cordis.patch.yml                 # DSH 插件包自激活补丁
 ├── package.json                     # 包元数据、peer 版本范围与构建/测试脚本
 ├── screenshots.json                 # docs/images/ 下 README 截图清单
-├── .github/workflows/release.yml    # 基于标签与 OIDC 的 npm / GitHub 自动发布工作流
 ├── docs/                            # 中英双语文档目录、技术参考与界面截图
 ├── scripts/
 │   ├── verify-antigravity-images-host.mjs   # 隔离宿主附件与画廊兼容性检查
